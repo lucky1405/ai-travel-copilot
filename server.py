@@ -40,7 +40,7 @@ def event_generator(state_input: Optional[dict], thread_config: dict):
     Format required by SSE: 'data: <json_string>\n\n'
     """
     try:
-        for event in travel_agent.stream(state_input, config=thread_config):
+        for event in travel_agent.stream(state_input, config=thread_config, stream_mode="updates"):
             for node_name, state_update in event.items():
                 
                 if not isinstance(state_update, dict):

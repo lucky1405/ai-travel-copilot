@@ -29,7 +29,7 @@ if "awaiting_approval" not in st.session_state:
 
 # --- SIDEBAR CONFIGURATION ---
 with st.sidebar:
-    st.header("⚙️ Trip Settings")
+    st.header(" Trip Settings")
     
     # Dynamic Budget Slider!
     user_budget = st.slider(
@@ -42,7 +42,7 @@ with st.sidebar:
     )
     
     st.divider()
-    st.info(f"💾 **Active Thread ID:**\n`{st.session_state.thread_id}`\n\n*This maintains your memory state in the SQLite database.*")
+    st.info(f" **Active Thread ID:**\n`{st.session_state.thread_id}`\n\n*This maintains your memory state in the SQLite database.*")
     
     if st.button("🗑️ Clear Chat History", use_container_width=True):
         st.session_state.messages = []
@@ -63,9 +63,9 @@ def process_sse_stream(url: str, payload: dict, is_resume: bool = False):
         final_output_placeholder = st.empty()
 
         if is_resume:
-            status_placeholder.info("✅ Approval received! Generating final itinerary...")
+            status_placeholder.info(" Approval received! Generating final itinerary...")
         else:
-            status_placeholder.info("🧠 Initializing LangGraph workflow...")
+            status_placeholder.info(" Initializing LangGraph workflow...")
 
         log_stream_content = ""
         final_itinerary_text = ""
@@ -94,7 +94,7 @@ def process_sse_stream(url: str, payload: dict, is_resume: bool = False):
 
                                 log_stream_content += f"**Node Completed:** `{node_name}`\n"
                                 log_placeholder.markdown(log_stream_content)
-                                status_placeholder.info(f"🔄 Processing in node: `{node_name}`...")
+                                status_placeholder.info(f" Processing in node: `{node_name}`...")
 
                                 if (node_name == "itinerary" or node_name == "generate_itinerary") and full_content:
                                     final_itinerary_text = full_content
@@ -103,6 +103,11 @@ def process_sse_stream(url: str, payload: dict, is_resume: bool = False):
                             elif event_type == "hitl_paused":
                                 st.session_state.awaiting_approval = True
                                 status_placeholder.warning("⏸️ System Paused for Human Approval!")
+
+                            # Catches explicit error events sent from FastAPI backend
+                            elif event_type == "error":
+                                status_placeholder.error(f" Backend Graph Error: {event_data.get('message')}")
+                                st.stop()
 
                         except json.JSONDecodeError:
                             pass
@@ -113,7 +118,7 @@ def process_sse_stream(url: str, payload: dict, is_resume: bool = False):
                 st.session_state.messages.append({"role": "assistant", "content": "Itinerary compiled successfully. Please check logs or refresh."})
 
             if not st.session_state.awaiting_approval:
-                status_placeholder.success("🎉 Processing complete!")
+                status_placeholder.success(" Processing complete!")
 
             st.rerun()
 
@@ -125,12 +130,12 @@ if st.session_state.awaiting_approval:
     st.warning("⏸️ **Graph Paused:** The agent has collected flight and hotel data, but needs your approval before rendering the final itinerary.")
     col1, col2 = st.columns(2)
     with col1:
-        if st.button("✅ Approve & Generate Itinerary", use_container_width=True):
+        if st.button(" Approve & Generate Itinerary", use_container_width=True):
             st.session_state.awaiting_approval = False
             payload = {"thread_id": st.session_state.thread_id, "action": "approve"}
             process_sse_stream(FASTAPI_RESUME_URL, payload, is_resume=True)
     with col2:
-        if st.button("❌ Reject / Cancel", use_container_width=True):
+        if st.button(" Reject / Cancel", use_container_width=True):
             st.session_state.awaiting_approval = False
             payload = {"thread_id": st.session_state.thread_id, "action": "reject"}
             requests.post(FASTAPI_RESUME_URL, json=payload)
