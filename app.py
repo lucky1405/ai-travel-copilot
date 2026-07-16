@@ -8,7 +8,7 @@ import os
 # FASTAPI_STREAM_URL = "http://127.0.0.1:8000/api/chat/stream"
 # FASTAPI_RESUME_URL = "http://127.0.0.1:8000/api/chat/resume"
 
-BACKEND_BASE_URL = os.getenv("BACKEND_URL", "http://127.0.0.1:8000")
+BACKEND_BASE_URL = os.getenv("BACKEND_URL", "https://ai-travel-copilot-61xv.onrender.com")
 FASTAPI_STREAM_URL = f"{BACKEND_BASE_URL}/api/chat/stream"
 FASTAPI_RESUME_URL = f"{BACKEND_BASE_URL}/api/chat/resume"
 
